@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comprehensive Bell Curve Statistics Tool with interactive empirical rule calculator, standard deviation analysis, and normal distribution insights for developers and data scientists.">
+    <meta name="keywords" content="bell curve, normal distribution, empirical rule calculator, statistical analysis, z-score, standard deviation tool">
+    <meta name="robots" content="index, follow">
+    <title>Bell Curve Statistics Tool - Advanced Empirical Rule Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #24292e;
+            background: linear-gradient(135deg, #24292e 0%, #586069 100%);
+            padding: 20px;
+        }
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #24292e 0%, #586069 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            border-bottom: 4px solid #0366d6;
+        }
+        h1 {
+            font-size: 2.6em;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .subtitle {
+            font-size: 1.25em;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        .content {
+            padding: 45px;
+        }
+        .calculator-section {
+            background: linear-gradient(135deg, #f6f8fa 0%, #e1e4e8 100%);
+            padding: 35px;
+            border-radius: 10px;
+            margin-bottom: 45px;
+            border: 2px solid #0366d6;
+            box-shadow: 0 4px 16px rgba(3, 102, 214, 0.15);
+        }
+        .calculator-title {
+            color: #0366d6;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #24292e;
+            font-size: 1.05em;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #d1d5da;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+            font-family: 'SF Mono', monospace;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #0366d6;
+            box-shadow: 0 0 0 3px rgba(3, 102, 214, 0.15);
+        }
+        .btn {
+            background: linear-gradient(135deg, #2ea44f 0%, #22863a 100%);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 700;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #22863a 0%, #176f2c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 134, 58, 0.3);
+        }
+        .results {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 2px solid #0366d6;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .result-item {
+            padding: 20px;
+            background: #f6f8fa;
+            border-radius: 8px;
+            border-left: 4px solid #0366d6;
+        }
+        .result-label {
+            font-weight: 700;
+            color: #0366d6;
+            font-size: 1.05em;
+            margin-bottom: 8px;
+        }
+        .result-value {
+            font-size: 1.35em;
+            color: #24292e;
+            font-weight: 600;
+            font-family: 'SF Mono', monospace;
+        }
+        .section {
+            margin-bottom: 50px;
+        }
+        .section h2 {
+            color: #24292e;
+            font-size: 2.1em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #0366d6;
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+        .section h3 {
+            color: #0366d6;
+            font-size: 1.6em;
+            margin: 30px 0 18px 0;
+            font-weight: 700;
+        }
+        .section h4 {
+            color: #586069;
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+        .section p {
+            margin-bottom: 18px;
+            font-size: 1.1em;
+            text-align: justify;
+            line-height: 1.75;
+        }
+        .highlight-box {
+            background: #fff5b1;
+            padding: 25px;
+            border-left: 5px solid #ffd33d;
+            margin: 25px 0;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(255, 211, 61, 0.2);
+        }
+        .info-box {
+            background: #d1ecf1;
+            padding: 25px;
+            border-left: 5px solid #0366d6;
+            margin: 25px 0;
+            border-radius: 6px;
+        }
+        .success-box {
+            background: #dcffe4;
+            padding: 25px;
+            border-left: 5px solid #2ea44f;
+            margin: 25px 0;
+            border-radius: 6px;
+        }
+        .warning-box {
+            background: #fff5f5;
+            padding: 25px;
+            border-left: 5px solid #d73a49;
+            margin: 25px 0;
+            border-radius: 6px;
+        }
+        .tool-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 35px 0;
+        }
+        .tool-card {
+            background: linear-gradient(135deg, #24292e 0%, #586069 100%);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            border: 2px solid #0366d6;
+        }
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+            border-color: #2ea44f;
+        }
+        .tool-card a {
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.15em;
+            display: block;
+        }
+        .formula-box {
+            background: #24292e;
+            color: #e1e4e8;
+            border: 3px solid #0366d6;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            text-align: center;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 1.25em;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #d1d5da;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'SF Mono', monospace;
+            overflow-x: auto;
+        }
+        ul, ol {
+            margin-left: 35px;
+            margin-bottom: 18px;
+        }
+        li {
+            margin-bottom: 12px;
+            font-size: 1.08em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border: 1px solid #d1d5da;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #d1d5da;
+        }
+        th {
+            background: #f6f8fa;
+            color: #24292e;
+            font-weight: 700;
+        }
+        tr:hover {
+            background: #f6f8fa;
+        }
+        footer {
+            background: #24292e;
+            color: white;
+            text-align: center;
+            padding: 35px;
+            border-top: 4px solid #0366d6;
+        }
+        footer a {
+            color: #79b8ff;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #0366d6;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Bell Curve Statistics Tool</h1>
+            <p class="subtitle">Developer-Friendly Empirical Rule Calculator & Normal Distribution Analyzer</p>
+            <div style="margin-top: 15px;">
+                <span class="badge">Open Source Friendly</span>
+                <span class="badge">Data Science Ready</span>
+                <span class="badge">Production Quality</span>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Calculator Section -->
+            <section class="calculator-section">
+                <h2 class="calculator-title">⚡ Real-Time Distribution Calculator</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="mean">Mean (μ):</label>
+                        <input type="number" id="mean" value="0" step="any">
+                    </div>
+                    <div class="input-group">
+                        <label for="stdDev">Standard Deviation (σ):</label>
+                        <input type="number" id="stdDev" value="1" step="any" min="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="value">Value (X):</label>
+                        <input type="number" id="value" value="1.5" step="any">
+                    </div>
+                </div>
+                <button class="btn" onclick="calculate()">⚙️ Calculate Statistics</button>
+                
+                <div id="results" class="results" style="display:none;">
+                    <h3 style="color: #0366d6; margin-bottom: 20px; font-size: 1.6em; font-weight: 700;">📊 Statistical Analysis Output</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">🎯 68.27% Range (±1σ)</div>
+                            <div class="result-value" id="range68"></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">🎯 95.45% Range (±2σ)</div>
+                            <div class="result-value" id="range95"></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">🎯 99.73% Range (±3σ)</div>
+                            <div class="result-value" id="range997"></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">📐 Z-Score (Standardized)</div>
+                            <div class="result-value" id="zScore"></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">📈 CDF P(X ≤ x)</div>
+                            <div class="result-value" id="probability"></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">📉 Upper Tail P(X > x)</div>
+                            <div class="result-value" id="upperTail"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Introduction -->
+            <section class="section">
+                <h2>Understanding the Bell Curve: A Developer's Perspective</h2>
+                <p>The bell curve, mathematically known as the normal distribution or Gaussian distribution, is a fundamental probability distribution that appears throughout software engineering, machine learning, data science, and statistical analysis. Its characteristic symmetric, bell-shaped curve emerges naturally in countless datasets, from user behavior metrics to system performance measurements.</p>
+                
+                <p>For developers and data scientists, understanding the bell curve isn't just academic—it's essential for building robust applications, implementing machine learning algorithms, conducting A/B tests, monitoring system performance, and making data-driven decisions. The Empirical Rule provides a quick, practical framework for interpreting normal distributions without complex calculations.</p>
+
+                <div class="success-box">
+                    <strong>✅ The Empirical Rule (68-95-99.7 Rule):</strong><br>
+                    In a normal distribution:
+                    <ul style="margin-top: 10px;">
+                        <li>~68% of data falls within μ ± 1σ (one standard deviation)</li>
+                        <li>~95% of data falls within μ ± 2σ (two standard deviations)</li>
+                        <li>~99.7% of data falls within μ ± 3σ (three standard deviations)</li>
+                    </ul>
+                </div>
+
+                <h3>Why Developers Need to Understand This</h3>
+                <p>As a developer or data scientist, you'll encounter normal distributions in numerous scenarios:</p>
+
+                <ul>
+                    <li><strong>Performance Monitoring:</strong> Response times, latency measurements, and throughput metrics often follow normal distributions. Understanding standard deviations helps you set appropriate alerting thresholds.</li>
+                    <li><strong>Machine Learning:</strong> Many algorithms assume normally distributed features. Normalization and standardization techniques rely on mean and standard deviation calculations.</li>
+                    <li><strong>A/B Testing:</strong> Statistical significance testing for experiments uses normal distribution theory to determine if observed differences are meaningful.</li>
+                    <li><strong>Anomaly Detection:</strong> Values beyond 3σ from the mean are statistical outliers, often indicating bugs, attacks, or system failures.</li>
+                    <li><strong>Load Testing:</strong> Understanding the distribution of user behavior helps capacity planning and stress testing.</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>💡 Pro Tip:</strong> When analyzing production metrics, values outside the 3σ range occur less than 0.3% of the time naturally. If you're seeing more frequent extreme values, it's likely a signal of underlying issues worth investigating.
+                </div>
+            </section>
+
+            <!-- Mathematical Foundation for Developers -->
+            <section class="section">
+                <h2>Mathematical Foundation: From Theory to Implementation</h2>
+
+                <h3>The Probability Density Function (PDF)</h3>
+                <p>The normal distribution is defined by its probability density function, which you'll need when implementing statistical functions from scratch or working with libraries like NumPy, SciPy, or TensorFlow:</p>
+
+                <div class="formula-box">
+                    f(x | μ, σ²) = (1 / √(2πσ²)) × exp(-(x - μ)² / (2σ²))
+                </div>
+
+                <p>Understanding each component:</p>
+                <ul>
+                    <li><strong>μ (mu):</strong> The mean, representing the distribution's center point</li>
+                    <li><strong>σ² (sigma squared):</strong> The variance; σ is the standard deviation</li>
+                    <li><strong>exp(...):</strong> The exponential function creating the bell shape</li>
+                    <li><strong>1/√(2πσ²):</strong> Normalization constant ensuring total probability = 1</li>
+                </ul>
+
+                <h3>Z-Score Transformation</h3>
+                <p>Z-score standardization is crucial in data preprocessing for machine learning. It transforms any normal distribution to the standard normal distribution (μ=0, σ=1):</p>
+
+                <div class="formula-box">
+                    z = (x - μ) / σ
+                </div>
+
+                <div class="code-block">
+<strong>Python Implementation:</strong><br><br>
+<code>import numpy as np
+
+def calculate_zscore(x, mean, std):
+    """Calculate z-score for a value"""
+    return (x - mean) / std
+
+def empirical_rule_ranges(mean, std):
+    """Calculate the three empirical rule ranges"""
+    return {
+        '68%': (mean - std, mean + std),
+        '95%': (mean - 2*std, mean + 2*std),
+        '99.7%': (mean - 3*std, mean + 3*std)
+    }
+
+# Example usage
+data = np.array([100, 102, 98, 105, 95, 103, 97, 101, 99, 104])
+mean = np.mean(data)
+std = np.std(data, ddof=1)  # Sample std deviation
+
+z_score = calculate_zscore(105, mean, std)
+ranges = empirical_rule_ranges(mean, std)
+print(f"Z-score: {z_score:.2f}")
+print(f"68% range: {ranges['68%']}")
+</code>
+                </div>
+
+                <h3>Cumulative Distribution Function (CDF)</h3>
+                <p>The CDF gives P(X ≤ x), essential for calculating percentiles and probabilities. Most languages provide built-in implementations:</p>
+
+                <div class="code-block">
+<strong>Implementation Examples:</strong><br><br>
+<code># Python (SciPy)
+from scipy.stats import norm
+cdf_value = norm.cdf(x, loc=mean, scale=std)
+
+# JavaScript (simple-statistics)
+const ss = require('simple-statistics');
+const cdfValue = ss.cumulativeStdNormalProbability(zScore);
+
+# R
+cdf_value <- pnorm(x, mean=mu, sd=sigma)
+
+# SQL (PostgreSQL with stats extension)
+SELECT normal_cdf(x, mean, stddev);
+</code>
+                </div>
+            </section>
+
+            <!-- Practical Applications for Developers -->
+            <section class="section">
+                <h2>Practical Applications in Software Development</h2>
+
+                <h3>1. Performance Monitoring and SRE</h3>
+                <p>Site Reliability Engineers use the Empirical Rule to set intelligent alerting thresholds that balance sensitivity with false positive rates.</p>
+
+                <h4>Example: API Response Time Monitoring</h4>
+                <p>Suppose your API endpoint has a mean response time of 200ms with a standard deviation of 30ms:</p>
+
+                <ul>
+                    <li><strong>Normal (68%):</strong> 170-230ms (most requests)</li>
+                    <li><strong>Warning (95%):</strong> > 260ms (outside 2σ, ~2.5% of requests)</li>
+                    <li><strong>Critical (99.7%):</strong> > 290ms (outside 3σ, ~0.15% of requests)</li>
+                </ul>
+
+                <div class="code-block">
+<strong>Monitoring Implementation (Python):</strong><br><br>
+<code>import numpy as np
+from datetime import datetime, timedelta
+
+class ResponseTimeMonitor:
+    def __init__(self, window_size=1000):
+        self.response_times = []
+        self.window_size = window_size
+    
+    def add_measurement(self, response_time_ms):
+        self.response_times.append(response_time_ms)
+        if len(self.response_times) > self.window_size:
+            self.response_times.pop(0)
+    
+    def check_alert_level(self, response_time):
+        if len(self.response_times) < 30:
+            return "INSUFFICIENT_DATA"
+        
+        mean = np.mean(self.response_times)
+        std = np.std(self.response_times)
+        z_score = (response_time - mean) / std
+        
+        if abs(z_score) > 3:
+            return "CRITICAL"
+        elif abs(z_score) > 2:
+            return "WARNING"
+        else:
+            return "NORMAL"
+    
+    def get_statistics(self):
+        mean = np.mean(self.response_times)
+        std = np.std(self.response_times)
+        return {
+            'mean': mean,
+            'std': std,
+            'p68_range': (mean - std, mean + std),
+            'p95_range': (mean - 2*std, mean + 2*std),
+            'p997_range': (mean - 3*std, mean + 3*std)
+        }
+</code>
+                </div>
+
+                <h3>2. A/B Testing and Experiment Analysis</h3>
+                <p>When running experiments, you need to determine if observed differences are statistically significant. The normal distribution underlies hypothesis testing.</p>
+
+                <h4>Statistical Significance Testing</h4>
+                <p>The 95% confidence interval (±2σ) is the standard threshold for declaring statistical significance. If your control and treatment groups' 95% confidence intervals don't overlap, the difference is likely real.</p>
+
+                <div class="code-block">
+<strong>A/B Test Analysis (JavaScript):</strong><br><br>
+<code>class ABTestAnalyzer {
+    constructor(controlGroup, treatmentGroup) {
+        this.control = controlGroup;
+        this.treatment = treatmentGroup;
+    }
+    
+    calculateStats(group) {
+        const mean = group.reduce((a, b) => a + b) / group.length;
+        const variance = group.reduce((sq, n) => 
+            sq + Math.pow(n - mean, 2), 0) / (group.length - 1);
+        const std = Math.sqrt(variance);
+        const stderr = std / Math.sqrt(group.length);
+        
+        return {
+            mean: mean,
+            std: std,
+            stderr: stderr,
+            ci95: [mean - 1.96 * stderr, mean + 1.96 * stderr]
+        };
+    }
+    
+    isSignificant() {
+        const controlStats = this.calculateStats(this.control);
+        const treatmentStats = this.calculateStats(this.treatment);
+        
+        // Check if 95% confidence intervals overlap
+        const noOverlap = 
+            controlStats.ci95[1] < treatmentStats.ci95[0] ||
+            treatmentStats.ci95[1] < controlStats.ci95[0];
+        
+        return {
+            significant: noOverlap,
+            controlStats: controlStats,
+            treatmentStats: treatmentStats,
+            liftPercent: ((treatmentStats.mean - controlStats.mean) / 
+                          controlStats.mean * 100).toFixed(2)
+        };
+    }
+}
+
+// Usage
+const control = [23, 25, 22, 24, 26, 23, 25, 24];
+const treatment = [28, 30, 27, 29, 31, 28, 30, 29];
+const analyzer = new ABTestAnalyzer(control, treatment);
+console.log(analyzer.isSignificant());
+</code>
+                </div>
+
+                <h3>3. Machine Learning Feature Engineering</h3>
+                <p>Many machine learning algorithms perform better when features are normally distributed. Standardization (z-score normalization) is a common preprocessing step.</p>
+
+                <h4>Why Standardization Matters</h4>
+                <ul>
+                    <li><strong>Gradient Descent:</strong> Converges faster when features are on similar scales</li>
+                    <li><strong>Distance-based algorithms:</strong> KNN, K-means, and SVM are sensitive to feature scales</li>
+                    <li><strong>Regularization:</strong> L1/L2 penalties work better with standardized features</li>
+                    <li><strong>Neural Networks:</strong> Normalized inputs improve training stability</li>
+                </ul>
+
+                <div class="code-block">
+<strong>Feature Standardization (Python/NumPy):</strong><br><br>
+<code>import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+class FeatureStandardizer:
+    def __init__(self):
+        self.mean = None
+        self.std = None
+    
+    def fit(self, X):
+        """Learn mean and std from training data"""
+        self.mean = np.mean(X, axis=0)
+        self.std = np.std(X, axis=0)
+        return self
+    
+    def transform(self, X):
+        """Apply z-score standardization"""
+        return (X - self.mean) / self.std
+    
+    def fit_transform(self, X):
+        """Fit and transform in one step"""
+        return self.fit(X).transform(X)
+    
+    def inverse_transform(self, X_scaled):
+        """Convert back to original scale"""
+        return X_scaled * self.std + self.mean
+
+# Usage example
+X_train = np.array([[100, 5000], [150, 6000], [120, 5500]])
+X_test = np.array([[130, 5800]])
+
+scaler = FeatureStandardizer()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("Scaled training data:")
+print(X_train_scaled)
+# Output: Values centered around 0 with std ~1
+</code>
+                </div>
+
+                <h3>4. Anomaly Detection Systems</h3>
+                <p>Outlier detection is critical for security, fraud detection, and system health monitoring. The 3σ rule provides a simple yet effective baseline.</p>
+
+                <h4>Implementation Strategy</h4>
+                <p>Values beyond 3 standard deviations occur naturally less than 0.3% of the time. Higher frequencies suggest anomalies:</p>
+
+                <div class="code-block">
+<strong>Anomaly Detector (Python):</strong><br><br>
+<code>import numpy as np
+from collections import deque
+
+class AnomalyDetector:
+    def __init__(self, window_size=100, threshold_sigma=3):
+        self.window = deque(maxlen=window_size)
+        self.threshold_sigma = threshold_sigma
+        self.anomalies = []
+    
+    def is_anomaly(self, value):
+        if len(self.window) < 30:
+            self.window.append(value)
+            return False, None
+        
+        mean = np.mean(self.window)
+        std = np.std(self.window)
+        z_score = abs((value - mean) / std) if std > 0 else 0
+        
+        is_anomalous = z_score > self.threshold_sigma
+        
+        if is_anomalous:
+            self.anomalies.append({
+                'value': value,
+                'z_score': z_score,
+                'mean': mean,
+                'std': std
+            })
+        
+        self.window.append(value)
+        return is_anomalous, z_score
+    
+    def get_statistics(self):
+        return {
+            'total_points': len(self.window),
+            'anomaly_count': len(self.anomalies),
+            'anomaly_rate': len(self.anomalies) / len(self.window),
+            'expected_rate': 0.003  # 0.3% for 3-sigma
+        }
+
+# Usage
+detector = AnomalyDetector(threshold_sigma=3)
+data_stream = [100, 102, 98, 105, 95, 103, 97, 101, 99, 104, 250]  # 250 is anomaly
+
+for value in data_stream:
+    is_anomaly, z_score = detector.is_anomaly(value)
+    if is_anomaly:
+        print(f"ANOMALY DETECTED: {value} (z-score: {z_score:.2f})")
+</code>
+                </div>
+            </section>
+
+            <!-- Common Pitfalls -->
+            <section class="section">
+                <h2>Common Pitfalls and Best Practices</h2>
+
+                <h3>Mistake 1: Assuming All Data is Normal</h3>
+                <div class="warning-box">
+                    <strong>⚠️ Critical Error:</strong> Not all data follows a normal distribution. Always verify normality before applying the Empirical Rule.
+                </div>
+
+                <p><strong>How to Check Normality:</strong></p>
+                <ul>
+                    <li><strong>Visual methods:</strong> Histograms, Q-Q plots, box plots</li>
+                    <li><strong>Statistical tests:</strong> Shapiro-Wilk test, Anderson-Darling test</li>
+                    <li><strong>Rule of thumb:</strong> Skewness near 0, kurtosis near 3</li>
+                </ul>
+
+                <div class="code-block">
+<strong>Normality Testing (Python):</strong><br><br>
+<code>from scipy import stats
+import matplotlib.pyplot as plt
+
+def test_normality(data):
+    # Shapiro-Wilk test
+    statistic, p_value = stats.shapiro(data)
+    
+    # Visual check: Q-Q plot
+    stats.probplot(data, dist="norm", plot=plt)
+    plt.title("Q-Q Plot")
+    
+    # Descriptive statistics
+    skewness = stats.skew(data)
+    kurtosis = stats.kurtosis(data)
+    
+    return {
+        'shapiro_p_value': p_value,
+        'is_normal': p_value > 0.05,  # 5% significance
+        'skewness': skewness,  # Should be near 0
+        'kurtosis': kurtosis   # Should be near 0 (excess kurtosis)
+    }
+
+# Example
+data = np.random.normal(100, 15, 1000)
+results = test_normality(data)
+print(results)
+</code>
+                </div>
+
+                <h3>Mistake 2: Confusing Population and Sample Statistics</h3>
+                <p>When working with samples, use the sample standard deviation (divide by n-1, not n) to get an unbiased estimate:</p>
+
+                <div class="code-block">
+<strong>Correct Standard Deviation Calculation:</strong><br><br>
+<code># Python NumPy
+sample_std = np.std(data, ddof=1)  # ddof=1 for sample std
+population_std = np.std(data, ddof=0)  # ddof=0 for population std
+
+# JavaScript (manual calculation)
+function sampleStdDev(arr) {
+    const n = arr.length;
+    const mean = arr.reduce((a, b) => a + b) / n;
+    const variance = arr.reduce((sq, val) => 
+        sq + Math.pow(val - mean, 2), 0) / (n - 1);  // n-1 for sample
+    return Math.sqrt(variance);
+}
+</code>
+                </div>
+
+                <h3>Mistake 3: Ignoring Small Sample Sizes</h3>
+                <p>The Empirical Rule works best with large samples (n > 30). For small samples, use t-distributions instead of normal distributions.</p>
+
+                <div class="info-box">
+                    <strong>💡 Best Practice:</strong> For n < 30, use t-distributions for confidence intervals and hypothesis tests. As n increases, the t-distribution converges to the normal distribution.
+                </div>
+
+                <h3>Mistake 4: Over-relying on the 3-Sigma Rule for Anomaly Detection</h3>
+                <p>The 3σ rule is a good baseline, but real-world anomaly detection requires more sophisticated approaches:</p>
+
+                <ul>
+                    <li><strong>Seasonal patterns:</strong> Use seasonal decomposition before anomaly detection</li>
+                    <li><strong>Non-stationary data:</strong> Apply moving windows or change point detection</li>
+                    <li><strong>Multivariate anomalies:</strong> Use Mahalanobis distance or isolation forests</li>
+                    <li><strong>Domain context:</strong> Adjust thresholds based on business impact</li>
+                </ul>
+            </section>
+
+            <!-- Advanced Tools -->
+            <section class="section">
+                <h2>Advanced Statistical Analysis Tools</h2>
+                <p>Enhance your statistical analysis workflow with these professional-grade tools designed for comprehensive empirical rule applications, visualization, and probability calculations:</p>
+
+                <div class="tool-links">
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/" target="_blank">🏠 Complete Calculator Suite</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/empirical-rule-graph-generator/" target="_blank">📊 Graph Generator Tool</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/bell-curve-generator/" target="_blank">🔔 Bell Curve Visualizer</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/standard-deviation-shading-tool/" target="_blank">🎨 Deviation Shading Tool</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/z-score-graph-plotter/" target="_blank">📈 Z-Score Plotter</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/empirical-rule-percentile-calculator/" target="_blank">📐 Percentile Calculator</a>
+                    </div>
+                    <div class="tool-card">
+                        <a href="https://empiricalrulecalculators.com/left-right-tail-probability-calculator/" target="_blank">🎯 Tail Probability Tool</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section class="section">
+                <h2>Conclusion: Statistical Literacy for Modern Development</h2>
+                <p>Understanding the bell curve and the Empirical Rule is no longer optional for developers and data scientists—it's a fundamental skill that enhances your ability to build intelligent, data-driven systems. From setting monitoring thresholds to preprocessing machine learning features, from conducting A/B tests to detecting anomalies, these concepts form the statistical foundation of modern software engineering.</p>
+
+                <p>The interactive calculator above provides hands-on experimentation with these principles. Practice with real data from your projects to build intuition about what different z-scores and standard deviation ranges mean in your specific context.</p>
+
+                <div class="success-box">
+                    <strong>🎯 Key Takeaways for Developers:</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Always verify normality assumptions before applying the Empirical Rule</li>
+                        <li>Use sample standard deviation (n-1) when working with sample data</li>
+                        <li>The 3σ rule is excellent for baseline anomaly detection (0.3% natural rate)</li>
+                        <li>Standardization (z-score normalization) is essential for ML preprocessing</li>
+                        <li>Combine statistical methods with domain knowledge for robust systems</li>
+                    </ul>
+                </div>
+
+                <p>Continue developing your statistical programming skills by exploring the specialized tools linked above. Each tool addresses specific needs—from generating publication-quality visualizations to computing precise tail probabilities—forming a complete toolkit for professional statistical analysis in software development.</p>
+            </section>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Bell Curve Statistics Tool. Open Educational Resource.</p>
+            <p>Advanced Resources: <a href="https://empiricalrulecalculators.com/">Empirical Rule Calculator Hub</a></p>
+            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">Built for developers, data scientists, and SREs</p>
+        </footer>
+    </div>
+
+    <script>
+        function calculate() {
+            const mean = parseFloat(document.getElementById('mean').value);
+            const stdDev = parseFloat(document.getElementById('stdDev').value);
+            const value = parseFloat(document.getElementById('value').value);
+
+            if (isNaN(mean) || isNaN(stdDev) || isNaN(value) || stdDev <= 0) {
+                alert('Error: Please enter valid numerical values. Standard deviation must be positive.');
+                return;
+            }
+
+            // Calculate ranges
+            const range68Lower = mean - stdDev;
+            const range68Upper = mean + stdDev;
+            const range95Lower = mean - 2 * stdDev;
+            const range95Upper = mean + 2 * stdDev;
+            const range997Lower = mean - 3 * stdDev;
+            const range997Upper = mean + 3 * stdDev;
+
+            // Calculate z-score
+            const zScore = (value - mean) / stdDev;
+
+            // Calculate probabilities
+            const probability = cumulativeNormal(zScore);
+            const upperTail = 1 - probability;
+
+            // Display results
+            document.getElementById('range68').textContent = 
+                `[${range68Lower.toFixed(4)}, ${range68Upper.toFixed(4)}]`;
+            document.getElementById('range95').textContent = 
+                `[${range95Lower.toFixed(4)}, ${range95Upper.toFixed(4)}]`;
+            document.getElementById('range997').textContent = 
+                `[${range997Lower.toFixed(4)}, ${range997Upper.toFixed(4)}]`;
+            document.getElementById('zScore').textContent = zScore.toFixed(6);
+            document.getElementById('probability').textContent = 
+                `${(probability * 100).toFixed(4)}%`;
+            document.getElementById('upperTail').textContent = 
+                `${(upperTail * 100).toFixed(4)}%`;
+
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function cumulativeNormal(x) {
+            // Abramowitz and Stegun approximation
+            const t = 1 / (1 + 0.2316419 * Math.abs(x));
+            const d = 0.3989423 * Math.exp(-x * x / 2);
+            const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+            return x > 0 ? 1 - prob : prob;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculate();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
